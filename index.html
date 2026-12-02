@@ -58,11 +58,15 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 .btn:hover{background:var(--r0)}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .leg-kpi{color:var(--r4);font-size:13px;margin:0 0 8px}
-.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .atalho{display:flex;align-items:center;gap:16px;border:1px solid var(--r1);border-radius:8px;padding:12px 16px;background:var(--br);text-decoration:none;color:var(--r8);cursor:pointer;text-align:left;font:inherit}
 .atalho:hover{border-color:var(--r5);background:var(--r0)}
 .atalho .ic{flex-shrink:0;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Arial,sans-serif;font-weight:700;font-size:20px}
-.atalho .ic.a1{background:var(--r5);color:var(--br)}.atalho .ic.a2{background:var(--az1);color:var(--az8)}
+.atalho .ic.a1{background:var(--r5);color:var(--br)}.atalho .ic.a2{background:var(--az1);color:var(--az8)}.atalho .ic.a3{background:var(--vd1);color:var(--vd8)}
+div.atalho{cursor:default}div.atalho:hover{border-color:var(--r1);background:var(--br)}
+.atalho .txt{min-width:0}
+.atalho .mini-acoes{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.atalho .mini-acoes .btn{height:28px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;text-decoration:none}
 .atalho b{display:block;font-family:'Inter Tight',Arial,sans-serif;font-weight:600;font-size:15px}
 .atalho span.d{color:var(--r4);font-size:13px}
 .atalho .seta{margin-left:auto;color:var(--r5);font-size:18px}
@@ -249,8 +253,12 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 </section>
 <main class="conteudo" id="app" hidden>
   <div class="atalhos" id="atalhos">
-    <button class="atalho" type="button" id="abrirLinks">
-      <span class="ic a1">↗</span><span><b>Links para compartilhar</b><span class="d">Painel e solicitação de matrículas, internos e externos</span></span><span class="seta">›</span></button>
+    <div class="atalho" id="atalhoPainel" hidden>
+      <span class="ic a1">▤</span><span class="txt"><b>Painel de acompanhamento</b><span class="d">Link para enviar a consultores e clientes</span>
+      <span class="mini-acoes"><button type="button" class="btn" data-link="painel">Copiar link</button><a class="btn" data-abrir="painel" target="_blank" rel="noopener">Abrir ↗</a></span></span></div>
+    <div class="atalho" id="atalhoMatricula" hidden>
+      <span class="ic a3">+</span><span class="txt"><b>Solicitação de matrículas</b><span class="d">Formulário de matrícula na universidade</span>
+      <span class="mini-acoes"><button type="button" class="btn" data-link="matricula">Copiar link</button><a class="btn" data-abrir="matricula" target="_blank" rel="noopener">Abrir ↗</a></span></span></div>
     <button class="atalho" type="button" id="abrirGuia">
       <span class="ic a2">?</span><span><b>Como funciona o painel</b><span class="d">Filtros, status, ficha do aluno e exportações</span></span><span class="seta">›</span></button>
   </div>
@@ -318,20 +326,14 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
     <p>Ao clicar no botão, abre a janela de impressão do navegador. Em <b>Destino</b>, escolha <b>Salvar como PDF</b> e clique em <b>Salvar</b>.</p>
     <p>O PDF traz o logo da Lincros, o nome da empresa, os totais por status, o progresso médio da turma e a lista de alunos com status, data de matrícula, último acesso e módulos concluídos em cada curso. No fim, tem uma legenda explicando cada status.</p>
     <div id="guiaLinks">
-    <h3>Links para compartilhar</h3>
-    <p>Use o botão <b>Links para compartilhar</b>, no topo do painel, para copiar os links do painel e da página de solicitação de matrículas na universidade.</p>
+    <h3>Links do painel e da matrícula</h3>
+    <p>No topo do painel, os botões <b>Painel de acompanhamento</b> e <b>Solicitação de matrículas</b> têm as opções <b>Copiar link</b> (para enviar a alguém) e <b>Abrir</b>.</p>
     <ul>
-      <li><b>Links internos:</b> só funcionam para quem está conectado ao Google com uma conta do ecossistema Sankhya. Não pedem código de acesso.</li>
-      <li><b>Links externos:</b> qualquer pessoa pode abrir. No primeiro acesso, é preciso solicitar permissão e, para entrar, usar o código enviado por e-mail.</li>
+      <li><b>Painel, ecossistema Sankhya:</b> quem está conectado ao Google com a conta da empresa entra direto, sem código. Se cair na tela de login, basta usar o e-mail corporativo para receber o código.</li>
+      <li><b>Painel, clientes e parceiros:</b> no primeiro acesso, solicitam permissão. Depois, entram com o código enviado por e-mail.</li>
+      <li><b>Solicitação de matrículas:</b> por enquanto, só funciona para quem está conectado com a conta Google do ecossistema Sankhya.</li>
     </ul>
     </div>
-  </aside>
-</div>
-<div class="guia-fundo" id="linksFundo">
-  <aside class="guia" role="dialog" aria-label="Links para compartilhar">
-    <div class="cab"><h2>Links para compartilhar</h2><button class="fechar" type="button" aria-label="Fechar" id="fecharLinks">×</button></div>
-    <p class="intro">Os links internos só funcionam para quem está conectado ao Google com uma conta do ecossistema Sankhya e não pedem código de acesso. Os links externos podem ser abertos por qualquer pessoa, mas no primeiro acesso é preciso solicitar permissão e, para entrar, usar o código enviado por e-mail.</p>
-    <div id="linksConteudo"></div>
   </aside>
 </div>
 <div id="relatorio"></div>
@@ -533,25 +535,11 @@ let tBusca; el('fBusca').oninput = () => { clearTimeout(tBusca); tBusca = setTim
 el('abrirGuia').onclick = () => el('guiaFundo').classList.add('aberto');
 el('fecharGuia').onclick = () => el('guiaFundo').classList.remove('aberto');
 el('guiaFundo').onclick = ev => { if (ev.target.id === 'guiaFundo') el('guiaFundo').classList.remove('aberto'); };
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { el('guiaFundo').classList.remove('aberto'); el('linksFundo').classList.remove('aberto'); } });
-el('abrirLinks').onclick = () => el('linksFundo').classList.add('aberto');
-el('fecharLinks').onclick = () => el('linksFundo').classList.remove('aberto');
-el('linksFundo').onclick = ev => { if (ev.target.id === 'linksFundo') el('linksFundo').classList.remove('aberto'); };
-
-function montarLinks(L) {
-  const item = (externo, url, desc) => !url ? '' :
-    '<div class="lk"><div class="lk-top"><span class="pill ' + (externo ? 's-conc' : 's-est') + '">' + (externo ? 'Externo' : 'Interno') + '</span>' +
-    '<span class="lk-desc">' + desc + '</span></div><div class="lk-url">' + esc(url) + '</div>' +
-    '<div class="lk-acoes"><button type="button" class="btn" data-copiar="' + esc(url) + '">Copiar link</button>' +
-    '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir ↗</a></div></div>';
-  el('linksConteudo').innerHTML =
-    '<h3>Painel de acompanhamento</h3>' +
-    item(true, L.painelExterno, 'Para pessoas fora do ecossistema Sankhya') +
-    item(false, L.painelInterno, 'Só para contas do ecossistema Sankhya') +
-    '<h3>Solicitação de matrículas na universidade</h3>' +
-    item(true, L.matriculaExterno, 'Para pessoas fora do ecossistema Sankhya') +
-    item(false, L.matriculaInterno, 'Só para contas do ecossistema Sankhya');
-  el('linksConteudo').querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => copiar(b.dataset.copiar, b));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') el('guiaFundo').classList.remove('aberto'); });
+/* Botões do topo "Painel de acompanhamento" e "Solicitação de matrículas" (copiar ou abrir o link). */
+function ligarLinks(L) {
+  document.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => copiar(L[b.dataset.link], b); });
+  document.querySelectorAll('[data-abrir]').forEach(a => { a.href = L[a.dataset.abrir] || '#'; });
 }
 
 function copiar(txt, botao) {
@@ -658,10 +646,11 @@ function iniciar(dados, perfil) {
   // Usuário do cliente não vê o atalho de matrícula; Sankhya e consultores veem
   // Links para compartilhar: só para Sankhya e Ecossistema (o servidor nem manda os links para cliente)
   const semLinks = !P.links;
-  el('abrirLinks').hidden = semLinks;
+  el('atalhoPainel').hidden = semLinks;
+  el('atalhoMatricula').hidden = semLinks;
   el('guiaLinks').hidden = semLinks;
   el('atalhos').classList.toggle('um', semLinks);
-  if (!semLinks) montarLinks(P.links);
+  if (!semLinks) ligarLinks(P.links);
   if (P.tipo !== 'interno') {
     el('sessao').innerHTML = esc(P.email) + ' <button class="sair" id="sair" type="button">Sair</button>';
     el('sessao').hidden = false;
@@ -775,7 +764,9 @@ el('lEmail').onkeydown = ev => { if (ev.key === 'Enter') el('lPedir').click(); }
 el('lCodigo').onkeydown = ev => { if (ev.key === 'Enter') el('lEntrar').click(); };
 
 /* ===================== INÍCIO ===================== */
-el('cartaoInterno').hidden = !SEM_GOOGLE;
+if (!SEM_GOOGLE) el('cartaoInterno').innerHTML =
+  '<b>É do ecossistema Sankhya?</b><p style="margin:0">Digite seu e-mail corporativo (como @lincros.com ou @sankhyalog.com) para receber o código. Não precisa solicitar permissão.</p>';
+el('cartaoInterno').hidden = false;
 (function () {
   const tk = lerToken();
   el('atu').textContent = tk ? 'Verificando acesso…' : '';
