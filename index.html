@@ -235,6 +235,12 @@ div.atalho{cursor:default}div.atalho:hover{border-color:var(--r1);background:var
       <button class="btn prim" id="sEnviar" type="button">Enviar solicitação</button>
       <button class="link" id="sVoltar" type="button">Voltar</button>
     </div>
+    <div id="passo5" hidden>
+      <h2>Entrar no painel</h2>
+      <p>Você está entrando como <b id="cEmail" style="color:var(--r8)"></b>.</p>
+      <p>Este link é pessoal e pode ser usado uma única vez.</p>
+      <button class="btn prim" id="cEntrar" type="button">Entrar</button>
+    </div>
     <div id="passo4" hidden>
       <h2>Solicitação enviada</h2>
       <p>Recebemos seu pedido. Você vai receber um e-mail assim que ele for analisado.</p>
@@ -339,6 +345,7 @@ div.atalho{cursor:default}div.atalho:hover{border-color:var(--r1);background:var
 <div id="relatorio"></div>
 <script>
 const SEM_GOOGLE = true; // versão publicada no GitHub
+const CONVITE = (new URLSearchParams(location.search).get('entrar') || '').replace(/[^A-Za-z0-9-]/g, ''); // link de entrada direta do e-mail de aprovação
 /* Endereço do Apps Script que guarda os dados (implantação "Acessos"). */
 const API = 'https://script.google.com/macros/s/AKfycbyZi6qr9hupCPkGWvDKgCzKk3qH67xuvjl2b35pNTF8UpIUjrDBk6JjqBu2vmglf1CMTg/exec';
 const DADOS = null, PERFIL = null;
@@ -356,7 +363,7 @@ function api(acao, extra) {
 const google = { script: { get run() {
   let sucesso = () => {}, falha = () => {};
   const o = { withSuccessHandler(f) { sucesso = f; return o; }, withFailureHandler(f) { falha = f; return o; } };
-  ['pedirCodigo', 'validarCodigo', 'carregarComToken', 'encerrarSessao', 'solicitarAcesso']
+  ['pedirCodigo', 'validarCodigo', 'carregarComToken', 'encerrarSessao', 'solicitarAcesso', 'verConvite', 'usarConvite']
     .forEach(n => o[n] = (...args) => api(n, { args: args }).then(r => sucesso(r), e => falha(e)));
   return o;
 } } };
@@ -638,7 +645,35 @@ function lerToken() { try { return localStorage.getItem(CHAVE_SESSAO) || ''; } c
 function aviso(t, erro) { el('lMsg').textContent = t || ''; el('lMsg').className = 'msg' + (erro ? ' erro' : ''); }
 function ocupado(b, sim, txt) { b.disabled = sim; b.textContent = txt; }
 let emailLogin = '';
-function mostrarPasso(n) { [1, 2, 3, 4].forEach(i => el('passo' + i).hidden = i !== n); }
+function mostrarPasso(n) { [1, 2, 3, 4, 5].forEach(i => el('passo' + i).hidden = i !== n); }
+
+/* Link de entrada direta: mostra para qual e-mail é e só gasta o link quando a pessoa clica em Entrar. */
+function tratarConvite() {
+  el('atu').textContent = 'Verificando o link…';
+  google.script.run
+    .withSuccessHandler(r => {
+      el('atu').textContent = '';
+      if (!r.ok) { mostrarLogin(r.erro, true); return; }
+      mostrarLogin();
+      el('cEmail').textContent = r.email;
+      mostrarPasso(5);
+    })
+    .withFailureHandler(() => mostrarLogin('Não foi possível verificar o link agora. Recarregue a página.', true))
+    .verConvite(CONVITE);
+}
+el('cEntrar').onclick = () => {
+  ocupado(el('cEntrar'), true, 'Entrando…'); aviso('');
+  google.script.run
+    .withSuccessHandler(r => {
+      ocupado(el('cEntrar'), false, 'Entrar');
+      if (!r.ok) { mostrarLogin(r.erro, true); return; }
+      guardarToken(r.token);
+      try { if (SEM_GOOGLE) history.replaceState(null, '', location.pathname); } catch (e) {}
+      iniciar(r.dados, r.perfil);
+    })
+    .withFailureHandler(() => { ocupado(el('cEntrar'), false, 'Entrar'); aviso('Não foi possível entrar agora. Tente de novo em instantes.', true); })
+    .usarConvite(CONVITE);
+};
 
 function iniciar(dados, perfil) {
   P = perfil || { tipo: 'interno', empresas: null };
@@ -776,6 +811,7 @@ el('cartaoInterno').hidden = false;
       el('logoTopo').src = svgUrl(LOGOS.lincrosBranco || '');
       el('logoRodape').src = svgUrl(LOGOS.descomplicaClara || '');
       if (r.sessao && r.sessao.ok) iniciar(r.sessao.dados, r.sessao.perfil);
+      else if (CONVITE) { if (tk) guardarToken(''); tratarConvite(); }
       else if (tk) { guardarToken(''); mostrarLogin(r.sessao ? r.sessao.erro : '', true); }
       else mostrarLogin();
     })
