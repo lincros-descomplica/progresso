@@ -66,6 +66,12 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 .atalho b{display:block;font-family:'Inter Tight',Arial,sans-serif;font-weight:600;font-size:15px}
 .atalho span.d{color:var(--r4);font-size:13px}
 .atalho .seta{margin-left:auto;color:var(--r5);font-size:18px}
+.lk{border:1px solid var(--r1);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+.lk-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lk-desc{color:var(--r4);font-size:13px}
+.lk-url{font-size:12px;color:var(--r5);word-break:break-all;margin:6px 0 10px}
+.lk-acoes{display:flex;gap:8px}
+.lk-acoes .btn{height:32px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
 .rodape{border-top:1px solid var(--r1);margin-top:32px;padding:16px 0;display:flex;justify-content:flex-end;align-items:center;gap:8px;color:var(--r4);font-size:13px}
 .rodape img{height:24px}
 .guia-fundo{position:fixed;inset:0;background:rgba(19,19,55,.55);display:none;justify-content:flex-end;z-index:10}
@@ -130,7 +136,23 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 .topo .sair{background:none;border:1px solid var(--r4);color:var(--br);border-radius:4px;height:28px;padding:0 12px;cursor:pointer;font-size:13px}
 .topo .sair:hover{background:var(--r7)}
 .atalhos.um{grid-template-columns:1fr}
-.login{max-width:440px;margin:48px auto;border:1px solid var(--r1);border-radius:8px;padding:24px 32px}
+.inicio{max-width:1120px;margin:40px auto 48px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+.ini-sobre{color:var(--az6);font-weight:500;font-size:13px;margin:0 0 4px}
+.ini-titulo{font-size:28px;line-height:1.25;margin:0 0 12px}
+.ini-desc{color:var(--r4);font-size:15px;margin:0 0 24px}
+.ini-h2{font-size:16px;color:var(--r5);margin:0 0 12px}
+.ini-passos{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:12px;counter-reset:p}
+.ini-passos li{display:flex;gap:12px;counter-increment:p}
+.ini-passos li::before{content:counter(p);flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--r0);color:var(--r5);font-family:'Inter Tight',Arial,sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ini-aviso{background:var(--lj1);color:var(--lj8);border-radius:8px;padding:12px 16px;font-size:13px}
+.ini-lado{display:grid;gap:16px}
+.ini-interno{background:var(--az1);color:var(--az8);border-radius:8px;padding:16px 20px}
+.ini-interno b{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;font-size:15px;display:block;margin-bottom:4px}
+.ini-interno p{margin:0 0 12px;font-size:13px}
+.ini-interno a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;border-color:var(--az8);color:var(--az8);background:transparent}
+.ini-interno a.btn:hover{background:var(--br)}
+.ini-interno .mini{margin:8px 0 0;font-size:12px}
+.login{border:1px solid var(--r1);border-radius:8px;padding:24px 32px}
 .login h2{font-size:20px;margin-bottom:4px}
 .login p{color:var(--r4);margin:0 0 16px}
 .login label{display:block;font-weight:500;margin-bottom:4px}
@@ -140,6 +162,7 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 .login .btn{width:100%;height:40px}
 .login .btn:disabled{opacity:.6;cursor:wait}
 .login .link:disabled{color:var(--r4);text-decoration:none;cursor:default}
+.login .sec{margin-top:0}
 .login .link{display:block;margin:8px auto 0;background:none;border:none;color:var(--r5);cursor:pointer;padding:4px 0;font-size:13px;text-decoration:underline}
 .login .divisor{border-top:1px solid var(--r1);margin:20px 0 8px}
 .login .opcoes{border:none;padding:0;margin:4px 0 16px}
@@ -148,7 +171,7 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 .login .opcao input{margin-top:4px}
 .login .msg{font-size:13px;margin:12px 0 0;color:var(--r4)}
 .login .msg.erro{color:var(--lj8)}
-@media (max-width:860px){.grade{grid-template-columns:1fr}.atalhos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{position:static}}
+@media (max-width:860px){.inicio{grid-template-columns:1fr;gap:24px}.ini-lado{order:-1}.grade{grid-template-columns:1fr}.atalhos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{position:static}}
 </style>
 </head>
 <body>
@@ -156,56 +179,78 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
   <div class="marca"><img id="logoTopo" alt="Lincros by Sankhya"><span></span><h1>Progresso dos alunos</h1></div>
   <div class="direita"><span class="atu" id="atu">Carregando dados…</span><span class="sessao" id="sessao" hidden></span></div>
 </header>
-<section class="login" id="login" hidden>
-  <div id="passo1">
-    <h2>Acesso ao painel</h2>
-    <p>Digite seu e-mail. Se ele estiver liberado, você recebe um código de acesso. Depois de entrar, este navegador fica lembrado por 90 dias.</p>
-    <label for="lEmail">E-mail</label>
-    <input id="lEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
-    <button class="btn prim" id="lPedir" type="button">Receber código</button>
-    <div class="divisor"></div>
-    <button class="link" id="lSolicitar" type="button">Não tem acesso? Solicitar acesso</button>
+<section class="inicio" id="login" hidden>
+  <div class="ini-texto">
+    <p class="ini-sobre">Universidade Lincros · Lincros Descomplica</p>
+    <h1 class="ini-titulo">Painel de acompanhamento dos alunos</h1>
+    <p class="ini-desc">Acompanhe o progresso dos alunos matriculados nos cursos da Universidade Lincros: quem já acessou a plataforma, quem está estudando e quem concluiu.</p>
+    <h2 class="ini-h2">Como acessar</h2>
+    <ol class="ini-passos">
+      <li><span><b>Primeiro acesso:</b> clique em <b>Solicitar permissão</b> e preencha seus dados. A equipe da Lincros Descomplica analisa o pedido e você recebe a resposta por e-mail.</span></li>
+      <li><span><b>Acesso liberado:</b> digite seu e-mail, clique em <b>Receber código</b> e digite o código de 6 dígitos que chegar no seu e-mail.</span></li>
+      <li><span><b>Pronto:</b> este navegador fica lembrado por 90 dias. Em outro computador ou navegador, é só pedir um novo código.</span></li>
+    </ol>
+    <div class="ini-aviso">Os e-mails chegam de <b>lincrosdescomplica@sankhyalog.com</b>. Não encontrou? Confira a caixa de spam, marque a mensagem como "Não é spam" e adicione o endereço aos seus contatos.</div>
   </div>
-  <div id="passo2" hidden>
-    <h2>Digite o código</h2>
-    <p id="lEnviado"></p>
-    <label for="lCodigo">Código de 6 dígitos</label>
-    <input id="lCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-    <button class="btn prim" id="lEntrar" type="button">Entrar</button>
-    <button class="link" id="lReenviar" type="button">Não recebeu ou perdeu o código? Enviar um novo</button>
-    <button class="link" id="lVoltar" type="button">Usar outro e-mail</button>
+  <div class="ini-lado">
+  <div class="login">
+    <div id="passo1">
+      <h2>Entrar no painel</h2>
+      <p>Já tem acesso? Digite seu e-mail para receber o código.</p>
+      <label for="lEmail">E-mail</label>
+      <input id="lEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
+      <button class="btn prim" id="lPedir" type="button">Receber código</button>
+      <div class="divisor"></div>
+      <button class="btn sec" id="lSolicitar" type="button">Primeiro acesso? Solicitar permissão</button>
+    </div>
+    <div id="passo2" hidden>
+      <h2>Digite o código</h2>
+      <p id="lEnviado"></p>
+      <label for="lCodigo">Código de 6 dígitos</label>
+      <input id="lCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="btn prim" id="lEntrar" type="button">Entrar</button>
+      <button class="link" id="lReenviar" type="button">Não recebeu ou perdeu o código? Enviar um novo</button>
+      <button class="link" id="lVoltar" type="button">Usar outro e-mail</button>
+    </div>
+    <div id="passo3" hidden>
+      <h2>Solicitar acesso</h2>
+      <p>Preencha os dados abaixo. A equipe da Lincros Descomplica analisa o pedido e você recebe a resposta por e-mail.</p>
+      <label for="sEmail">E-mail</label>
+      <input id="sEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
+      <label for="sNome">Nome</label>
+      <input id="sNome" autocomplete="name" maxlength="120">
+      <label for="sCnpj">CNPJ da empresa onde trabalha</label>
+      <input id="sCnpj" placeholder="00.000.000/0000-00" maxlength="18">
+      <label for="sEmpresa">Nome da empresa onde trabalha</label>
+      <input id="sEmpresa" autocomplete="organization" maxlength="160">
+      <fieldset class="opcoes">
+        <legend>Faço parte</legend>
+        <label class="opcao"><input type="radio" name="sTipo" value="eco"> Ecossistema Sankhya / Consultor de Implantação / Gestor de Projetos</label>
+        <label class="opcao"><input type="radio" name="sTipo" value="cli"> Cliente: Empresa que adquiriu um produto Lincros</label>
+      </fieldset>
+      <button class="btn prim" id="sEnviar" type="button">Enviar solicitação</button>
+      <button class="link" id="sVoltar" type="button">Voltar</button>
+    </div>
+    <div id="passo4" hidden>
+      <h2>Solicitação enviada</h2>
+      <p>Recebemos seu pedido. Você vai receber um e-mail assim que ele for analisado.</p>
+      <p>Se você já tinha acesso, volte e use <b>Receber código</b>.</p>
+      <button class="btn" id="sFim" type="button">Voltar para o início</button>
+    </div>
+    <p class="msg" id="lMsg"></p>
   </div>
-  <div id="passo3" hidden>
-    <h2>Solicitar acesso</h2>
-    <p>Preencha os dados abaixo. A equipe da Lincros Descomplica analisa o pedido e você recebe a resposta por e-mail.</p>
-    <label for="sEmail">E-mail</label>
-    <input id="sEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
-    <label for="sNome">Nome</label>
-    <input id="sNome" autocomplete="name" maxlength="120">
-    <label for="sCnpj">CNPJ da empresa onde trabalha</label>
-    <input id="sCnpj" placeholder="00.000.000/0000-00" maxlength="18">
-    <label for="sEmpresa">Nome da empresa onde trabalha</label>
-    <input id="sEmpresa" autocomplete="organization" maxlength="160">
-    <fieldset class="opcoes">
-      <legend>Faço parte</legend>
-      <label class="opcao"><input type="radio" name="sTipo" value="eco"> Ecossistema Sankhya</label>
-      <label class="opcao"><input type="radio" name="sTipo" value="cli"> Empresa que adquiriu um produto Lincros (Cliente)</label>
-    </fieldset>
-    <button class="btn prim" id="sEnviar" type="button">Enviar solicitação</button>
-    <button class="link" id="sVoltar" type="button">Voltar</button>
+    <div class="ini-interno" id="cartaoInterno" hidden>
+      <b>É do ecossistema Sankhya?</b>
+      <p>Se você usa uma conta Google do Grupo Sankhya (como @sankhyalog.com ou @lincros.com), entre pelo portal interno, sem código.</p>
+      <a class="btn" href="https://script.google.com/a/macros/sankhyalog.com/s/AKfycbyZi6qr9hupCPkGWvDKgCzKk3qH67xuvjl2b35pNTF8UpIUjrDBk6JjqBu2vmglf1CMTg/exec" target="_blank" rel="noopener">Acessar portal interno ↗</a>
+      <p class="mini">Deu erro ao abrir? Isso acontece quando o navegador tem várias contas Google conectadas. Use o acesso com código ao lado.</p>
+    </div>
   </div>
-  <div id="passo4" hidden>
-    <h2>Solicitação enviada</h2>
-    <p>Recebemos seu pedido. Você vai receber um e-mail assim que ele for analisado.</p>
-    <p>Se você já tinha acesso, volte e use <b>Receber código</b>.</p>
-    <button class="btn" id="sFim" type="button">Voltar para o início</button>
-  </div>
-  <p class="msg" id="lMsg"></p>
 </section>
 <main class="conteudo" id="app" hidden>
   <div class="atalhos" id="atalhos">
-    <a class="atalho" id="atalhoMatricula" href="https://script.google.com/a/macros/sankhyalog.com/s/AKfycbwEW-xR4BPH9JqlgYPRQzLr2SeZycjGhnUAlm1-YryM9a0Yjm2HkZ5NJ3zVILZ_GFfgNQ/exec" target="_blank" rel="noopener">
-      <span class="ic a1">+</span><span><b>Matricular novos alunos</b><span class="d">Faça a solicitação de matrícula para a universidade</span></span><span class="seta">↗</span></a>
+    <button class="atalho" type="button" id="abrirLinks">
+      <span class="ic a1">↗</span><span><b>Links para compartilhar</b><span class="d">Painel e solicitação de matrículas, internos e externos</span></span><span class="seta">›</span></button>
     <button class="atalho" type="button" id="abrirGuia">
       <span class="ic a2">?</span><span><b>Como funciona o painel</b><span class="d">Filtros, status, ficha do aluno e exportações</span></span><span class="seta">›</span></button>
   </div>
@@ -225,17 +270,22 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
 <div class="guia-fundo" id="guiaFundo">
   <aside class="guia" role="dialog" aria-label="Como funciona o painel">
     <div class="cab"><h2>Como funciona o painel</h2><button class="fechar" type="button" aria-label="Fechar guia" id="fecharGuia">×</button></div>
-    <p class="intro">Este painel mostra quais alunos das empresas clientes estão matriculados nos cursos da universidade e como está o progresso de cada um.</p>
+    <p class="intro">Este painel mostra os alunos matriculados nos cursos da Universidade Lincros e como está o progresso de cada um.</p>
+    <h3>Quem vê o quê</h3>
+    <ul>
+      <li><b>Colaboradores do ecossistema Sankhya:</b> veem todas as empresas, ou só as empresas liberadas para eles.</li>
+      <li><b>Usuários de cliente:</b> veem apenas os alunos da própria empresa. O campo <b>Empresa</b> já vem preenchido e não pode ser alterado.</li>
+    </ul>
     <h3>Curso e módulo</h3>
     <p><b>Curso</b> é a formação completa, como Roteirizador, Torre de Controle e TMS Lincros. <b>Módulo</b> é cada parte de um curso.</p>
     <h3>De onde vêm os dados</h3>
     <p>Os dados saem da plataforma da universidade e são atualizados automaticamente nos dias úteis, pela manhã. A data da última atualização fica no topo da página.</p>
     <h3>Como encontrar alunos</h3>
     <ul>
-      <li><b>Empresa:</b> digite o nome ou parte dele. Não precisa de acento nem de maiúscula.</li>
+      <li><b>Empresa:</b> digite o nome ou parte dele. Não precisa de acento nem de maiúscula. Para usuários de cliente, já vem preenchido.</li>
       <li><b>Cursos:</b> mostra só os alunos de um curso.</li>
       <li><b>Buscar aluno:</b> procura por nome, e-mail ou usuário.</li>
-      <li><b>Limpar filtros:</b> volta para a lista de empresas.</li>
+      <li><b>Limpar filtros:</b> volta para a lista de empresas. Para usuários de cliente, mantém a própria empresa.</li>
     </ul>
     <h3>Cards de status</h3>
     <p>Clique num card para ver só os alunos daquele grupo. Para voltar a ver todos, clique no card <b>Alunos</b>.</p>
@@ -267,14 +317,26 @@ button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
     <h4>Relatório em PDF</h4>
     <p>Ao clicar no botão, abre a janela de impressão do navegador. Em <b>Destino</b>, escolha <b>Salvar como PDF</b> e clique em <b>Salvar</b>.</p>
     <p>O PDF traz o logo da Lincros, o nome da empresa, os totais por status, o progresso médio da turma e a lista de alunos com status, data de matrícula, último acesso e módulos concluídos em cada curso. No fim, tem uma legenda explicando cada status.</p>
-    <div id="guiaMatricula">
-    <h3>Matricular novos alunos</h3>
-    <p>Use o botão <b>Matricular novos alunos</b>, no topo da página, para enviar a solicitação à equipe da universidade.</p>
+    <div id="guiaLinks">
+    <h3>Links para compartilhar</h3>
+    <p>Use o botão <b>Links para compartilhar</b>, no topo do painel, para copiar os links do painel e da página de solicitação de matrículas na universidade.</p>
+    <ul>
+      <li><b>Links internos:</b> só funcionam para quem está conectado ao Google com uma conta do ecossistema Sankhya. Não pedem código de acesso.</li>
+      <li><b>Links externos:</b> qualquer pessoa pode abrir. No primeiro acesso, é preciso solicitar permissão e, para entrar, usar o código enviado por e-mail.</li>
+    </ul>
     </div>
+  </aside>
+</div>
+<div class="guia-fundo" id="linksFundo">
+  <aside class="guia" role="dialog" aria-label="Links para compartilhar">
+    <div class="cab"><h2>Links para compartilhar</h2><button class="fechar" type="button" aria-label="Fechar" id="fecharLinks">×</button></div>
+    <p class="intro">Os links internos só funcionam para quem está conectado ao Google com uma conta do ecossistema Sankhya e não pedem código de acesso. Os links externos podem ser abertos por qualquer pessoa, mas no primeiro acesso é preciso solicitar permissão e, para entrar, usar o código enviado por e-mail.</p>
+    <div id="linksConteudo"></div>
   </aside>
 </div>
 <div id="relatorio"></div>
 <script>
+const SEM_GOOGLE = true; // versão publicada no GitHub
 /* Endereço do Apps Script que guarda os dados (implantação "Acessos"). */
 const API = 'https://script.google.com/macros/s/AKfycbyZi6qr9hupCPkGWvDKgCzKk3qH67xuvjl2b35pNTF8UpIUjrDBk6JjqBu2vmglf1CMTg/exec';
 const DADOS = null, PERFIL = null;
@@ -471,7 +533,38 @@ let tBusca; el('fBusca').oninput = () => { clearTimeout(tBusca); tBusca = setTim
 el('abrirGuia').onclick = () => el('guiaFundo').classList.add('aberto');
 el('fecharGuia').onclick = () => el('guiaFundo').classList.remove('aberto');
 el('guiaFundo').onclick = ev => { if (ev.target.id === 'guiaFundo') el('guiaFundo').classList.remove('aberto'); };
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') el('guiaFundo').classList.remove('aberto'); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { el('guiaFundo').classList.remove('aberto'); el('linksFundo').classList.remove('aberto'); } });
+el('abrirLinks').onclick = () => el('linksFundo').classList.add('aberto');
+el('fecharLinks').onclick = () => el('linksFundo').classList.remove('aberto');
+el('linksFundo').onclick = ev => { if (ev.target.id === 'linksFundo') el('linksFundo').classList.remove('aberto'); };
+
+function montarLinks(L) {
+  const item = (externo, url, desc) => !url ? '' :
+    '<div class="lk"><div class="lk-top"><span class="pill ' + (externo ? 's-conc' : 's-est') + '">' + (externo ? 'Externo' : 'Interno') + '</span>' +
+    '<span class="lk-desc">' + desc + '</span></div><div class="lk-url">' + esc(url) + '</div>' +
+    '<div class="lk-acoes"><button type="button" class="btn" data-copiar="' + esc(url) + '">Copiar link</button>' +
+    '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir ↗</a></div></div>';
+  el('linksConteudo').innerHTML =
+    '<h3>Painel de acompanhamento</h3>' +
+    item(true, L.painelExterno, 'Para pessoas fora do ecossistema Sankhya') +
+    item(false, L.painelInterno, 'Só para contas do ecossistema Sankhya') +
+    '<h3>Solicitação de matrículas na universidade</h3>' +
+    item(true, L.matriculaExterno, 'Para pessoas fora do ecossistema Sankhya') +
+    item(false, L.matriculaInterno, 'Só para contas do ecossistema Sankhya');
+  el('linksConteudo').querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => copiar(b.dataset.copiar, b));
+}
+
+function copiar(txt, botao) {
+  const feito = () => { botao.textContent = 'Copiado'; setTimeout(() => { botao.textContent = 'Copiar link'; }, 1500); };
+  const reserva = () => {
+    const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (ok) feito(); else window.prompt('Copie o link:', txt);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(feito, reserva); else reserva();
+}
 el('limpar').onclick = () => { el('fCliente').value = empresaFixa; el('fCat').value = ''; el('fBusca').value = ''; statusSel = ''; alunoSel = null; render(); };
  
  
@@ -563,10 +656,12 @@ function iniciar(dados, perfil) {
   P = perfil || { tipo: 'interno', empresas: null };
   el('login').hidden = true; el('app').hidden = false;
   // Usuário do cliente não vê o atalho de matrícula; Sankhya e consultores veem
-  const semMatricula = P.tipo === 'cliente';
-  el('atalhoMatricula').hidden = semMatricula;
-  el('guiaMatricula').hidden = semMatricula;
-  el('atalhos').classList.toggle('um', semMatricula);
+  // Links para compartilhar: só para Sankhya e Ecossistema (o servidor nem manda os links para cliente)
+  const semLinks = !P.links;
+  el('abrirLinks').hidden = semLinks;
+  el('guiaLinks').hidden = semLinks;
+  el('atalhos').classList.toggle('um', semLinks);
+  if (!semLinks) montarLinks(P.links);
   if (P.tipo !== 'interno') {
     el('sessao').innerHTML = esc(P.email) + ' <button class="sair" id="sair" type="button">Sair</button>';
     el('sessao').hidden = false;
@@ -680,6 +775,7 @@ el('lEmail').onkeydown = ev => { if (ev.key === 'Enter') el('lPedir').click(); }
 el('lCodigo').onkeydown = ev => { if (ev.key === 'Enter') el('lEntrar').click(); };
 
 /* ===================== INÍCIO ===================== */
+el('cartaoInterno').hidden = !SEM_GOOGLE;
 (function () {
   const tk = lerToken();
   el('atu').textContent = tk ? 'Verificando acesso…' : '';
