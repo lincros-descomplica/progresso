@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Progresso dos alunos · Lincros Descomplica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Public+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--r8:#131337;--r7:#1D1C52;--r5:#302F89;--r4:#55549F;--r1:#C4C4E1;--r0:#E9E9F7;--az1:#CCF0FA;--az5:#02B3E5;--az6:#028FB7;--az8:#01485C;--vd1:#E3F3E0;--vd8:#2D4D29;--lj1:#FDE8D7;--lj8:#653815;--br:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Public Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:var(--r8);background:var(--br)}
+h1,h2,h3{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;margin:0}
+button,select,input{font-family:inherit;font-size:14px;color:var(--r8)}
+.topo{background:var(--r8);color:var(--br);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.topo h1{font-size:20px}
+.topo .marca{display:flex;align-items:center;gap:16px}
+.topo .marca img{height:40px;display:block}
+.topo .marca span{width:1px;height:28px;background:var(--r4)}
+.acoes{display:flex;gap:8px;justify-content:flex-end;margin:-8px 0 16px}
+.btn.prim{background:var(--r5);color:var(--br)}.btn.prim:hover{background:var(--r7)}
+#relatorio{display:none}
+@media print{body.imprimindo>*:not(#relatorio){display:none!important}body.imprimindo #relatorio{display:block}}
+@page{size:A4;margin:14mm}
+#relatorio{font-size:11px;color:var(--r8);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#relatorio .r-topo{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--r1);padding-bottom:12px;margin-bottom:16px}
+#relatorio .r-topo img{height:64px}
+#relatorio .r-meta{text-align:right;color:var(--r4);font-size:11px}
+#relatorio h1{font-size:20px;color:var(--r8)}
+#relatorio .r-sub{color:var(--r4);margin:4px 0 16px}
+#relatorio .r-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
+#relatorio .r-kpis div{border-radius:4px;padding:8px;background:var(--r0)}
+#relatorio .r-kpis b{display:block;font-family:'Inter Tight',Arial,sans-serif;font-size:18px;font-weight:600}
+#relatorio table{width:100%;border-collapse:collapse;margin-top:16px}
+#relatorio th{background:var(--r5);color:var(--br);text-align:left;font-weight:500;padding:6px}
+#relatorio td{padding:6px;border-bottom:1px solid var(--r0);vertical-align:top}
+#relatorio tr{break-inside:avoid}
+#relatorio thead{display:table-header-group}
+#relatorio .r-mail{color:var(--r4);font-size:10px}
+#relatorio .r-leg{margin-top:16px;color:var(--r4);font-size:10px;line-height:1.6}
+#relatorio .r-rodape{margin-top:24px;border-top:1px solid var(--r1);padding-top:12px;display:flex;justify-content:flex-end;align-items:center;gap:8px;color:var(--r4);font-size:11px;break-inside:avoid}
+#relatorio .r-rodape img{height:24px}
+.topo .atu{color:var(--az5);font-size:13px}
+.conteudo{padding:16px 24px 48px;max-width:1280px;margin:0 auto}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filtros select,.filtros input{height:36px;border:1px solid var(--r1);border-radius:4px;padding:0 8px;background:var(--br)}
+.filtros select:focus,.filtros input:focus{outline:2px solid var(--r5);outline-offset:0}
+.filtros input{flex:1;min-width:220px}
+.filtros .f-empresa{flex:1.2}
+.acoes .dica{color:var(--r4);font-size:13px}
+.cartao .linha{color:var(--r4);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartao .linha b{color:var(--r8);font-weight:500}
+.cartao .email{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;color:var(--r5);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartao .ok{color:var(--vd8);font-weight:500}
+.btn{height:36px;border:1px solid var(--r5);border-radius:4px;background:var(--br);color:var(--r5);padding:0 16px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--r0)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.leg-kpi{color:var(--r4);font-size:13px;margin:0 0 8px}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.atalho{display:flex;align-items:center;gap:16px;border:1px solid var(--r1);border-radius:8px;padding:12px 16px;background:var(--br);text-decoration:none;color:var(--r8);cursor:pointer;text-align:left;font:inherit}
+.atalho:hover{border-color:var(--r5);background:var(--r0)}
+.atalho .ic{flex-shrink:0;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Arial,sans-serif;font-weight:700;font-size:20px}
+.atalho .ic.a1{background:var(--r5);color:var(--br)}.atalho .ic.a2{background:var(--az1);color:var(--az8)}
+.atalho b{display:block;font-family:'Inter Tight',Arial,sans-serif;font-weight:600;font-size:15px}
+.atalho span.d{color:var(--r4);font-size:13px}
+.atalho .seta{margin-left:auto;color:var(--r5);font-size:18px}
+.rodape{border-top:1px solid var(--r1);margin-top:32px;padding:16px 0;display:flex;justify-content:flex-end;align-items:center;gap:8px;color:var(--r4);font-size:13px}
+.rodape img{height:24px}
+.guia-fundo{position:fixed;inset:0;background:rgba(19,19,55,.55);display:none;justify-content:flex-end;z-index:10}
+.guia-fundo.aberto{display:flex}
+.guia{background:var(--br);width:min(560px,100%);height:100%;overflow:auto;padding:24px 32px 40px}
+.guia .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.guia h2{font-size:22px}
+.guia h3{font-size:16px;color:var(--r5);margin:24px 0 8px}
+.guia p,.guia li{color:var(--r8)}
+.guia ul,.guia ol{padding-left:20px;margin:0}
+.guia h4{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;font-size:14px;margin:16px 0 4px}
+.guia li{margin-bottom:4px}
+.guia .intro{color:var(--r4)}
+.guia dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:start}
+.guia dd{margin:0}
+.kpi{display:flex;flex-direction:column;justify-content:flex-start;border-radius:8px;padding:8px 16px;border:1px solid transparent;text-align:left;cursor:pointer;background:var(--r0);font:inherit;color:var(--r8);line-height:1.5}
+.kpi b{display:block;font-family:'Inter Tight',Arial,sans-serif;font-size:24px;font-weight:600}
+.kpi.k-total{background:var(--br);border-color:var(--r1)}.kpi.k-nunca{background:var(--lj1);color:var(--lj8)}.kpi.k-nao{background:var(--r0);color:var(--r5)}.kpi.k-conc{background:var(--vd1);color:var(--vd8)}.kpi.k-media{background:var(--az1);color:var(--az8);cursor:default}
+.kpi.ativo{border:2px solid var(--r5);padding:7px 15px}
+.kpi .rot-sub{display:block;font-size:12px;opacity:.85}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.lista{display:flex;flex-direction:column;gap:8px}
+.cartao{border:1px solid var(--r1);border-radius:8px;padding:8px 16px;cursor:pointer;background:var(--br);text-align:left;width:100%}
+.cartao:hover{border-color:var(--r4)}
+.cartao.sel{border-color:var(--r5);background:var(--r0)}
+.cartao .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cartao .nome{font-weight:500}
+.cartao .info{color:var(--r4);font-size:13px}
+.pill{display:inline-block;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.s-nunca{background:var(--lj1);color:var(--lj8)}.s-nao{background:var(--r0);color:var(--r5)}.s-est{background:var(--az1);color:var(--az8)}.s-conc{background:var(--vd1);color:var(--vd8)}
+.barra{height:8px;background:var(--r0);border-radius:999px;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:8px;background:var(--az6)}
+.ficha{border-left:4px solid var(--r7);padding:0 0 0 16px;position:sticky;top:16px}
+.ficha .vazio{color:var(--r4);padding:32px 0}
+.ficha .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ficha h2{font-size:20px}
+.ficha .sub{color:var(--r4);font-size:13px;margin:4px 0 16px}
+.fechar{border:none;background:none;color:var(--r4);font-size:20px;cursor:pointer;line-height:1}
+.datas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.datas div{background:var(--r0);border-radius:4px;padding:8px}
+.datas b{display:block;font-weight:500}
+.cat{margin-bottom:16px}
+.cat .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cat .info{color:var(--r4);font-size:13px}
+.secao{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;color:var(--r5);border-top:1px solid var(--r1);padding-top:8px;margin:16px 0 8px;font-size:15px}
+.curso{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--r0)}
+.curso .info{color:var(--r4);font-size:12px}
+.curso .pill{flex-shrink:0;align-self:flex-start}
+.tabela{width:100%;border-collapse:collapse}
+.tabela th{background:var(--r5);color:var(--br);text-align:left;font-weight:500;padding:8px}
+.tabela td{padding:8px;border-bottom:1px solid var(--r0)}
+.tabela tr.lin{cursor:pointer}.tabela tr.lin:hover td{background:var(--r0)}
+.tabela .num{text-align:right}
+.evol{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:8px}
+.evol div{flex:1;background:var(--az6);min-height:2px;border-radius:2px 2px 0 0}
+.evol-leg{display:flex;justify-content:space-between;color:var(--r4);font-size:12px}
+.aviso{color:var(--r4);padding:32px 0}
+.mais{color:var(--r4);font-size:13px;padding:8px 0}
+[hidden]{display:none!important}
+.topo .direita{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topo .sessao{display:flex;align-items:center;gap:8px;color:var(--r1);font-size:13px}
+.topo .sair{background:none;border:1px solid var(--r4);color:var(--br);border-radius:4px;height:28px;padding:0 12px;cursor:pointer;font-size:13px}
+.topo .sair:hover{background:var(--r7)}
+.atalhos.um{grid-template-columns:1fr}
+.login{max-width:440px;margin:48px auto;border:1px solid var(--r1);border-radius:8px;padding:24px 32px}
+.login h2{font-size:20px;margin-bottom:4px}
+.login p{color:var(--r4);margin:0 0 16px}
+.login label{display:block;font-weight:500;margin-bottom:4px}
+.login input:not([type=radio]){width:100%;height:40px;border:1px solid var(--r1);border-radius:4px;padding:0 12px;margin-bottom:12px}
+.login input:focus{outline:2px solid var(--r5);outline-offset:0}
+.login input.codigo{font-size:22px;letter-spacing:8px;text-align:center;font-family:'Inter Tight',Arial,sans-serif}
+.login .btn{width:100%;height:40px}
+.login .btn:disabled{opacity:.6;cursor:wait}
+.login .link:disabled{color:var(--r4);text-decoration:none;cursor:default}
+.login .link{display:block;margin:8px auto 0;background:none;border:none;color:var(--r5);cursor:pointer;padding:4px 0;font-size:13px;text-decoration:underline}
+.login .divisor{border-top:1px solid var(--r1);margin:20px 0 8px}
+.login .opcoes{border:none;padding:0;margin:4px 0 16px}
+.login .opcoes legend{font-weight:500;padding:0;margin-bottom:4px}
+.login .opcao{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;cursor:pointer}
+.login .opcao input{margin-top:4px}
+.login .msg{font-size:13px;margin:12px 0 0;color:var(--r4)}
+.login .msg.erro{color:var(--lj8)}
+@media (max-width:860px){.grade{grid-template-columns:1fr}.atalhos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{position:static}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><img id="logoTopo" alt="Lincros by Sankhya"><span></span><h1>Progresso dos alunos</h1></div>
+  <div class="direita"><span class="atu" id="atu">Carregando dados…</span><span class="sessao" id="sessao" hidden></span></div>
+</header>
+<section class="login" id="login" hidden>
+  <div id="passo1">
+    <h2>Acesso ao painel</h2>
+    <p>Digite seu e-mail. Se ele estiver liberado, você recebe um código de acesso. Depois de entrar, este navegador fica lembrado por 90 dias.</p>
+    <label for="lEmail">E-mail</label>
+    <input id="lEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
+    <button class="btn prim" id="lPedir" type="button">Receber código</button>
+    <div class="divisor"></div>
+    <button class="link" id="lSolicitar" type="button">Não tem acesso? Solicitar acesso</button>
+  </div>
+  <div id="passo2" hidden>
+    <h2>Digite o código</h2>
+    <p id="lEnviado"></p>
+    <label for="lCodigo">Código de 6 dígitos</label>
+    <input id="lCodigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <button class="btn prim" id="lEntrar" type="button">Entrar</button>
+    <button class="link" id="lReenviar" type="button">Não recebeu ou perdeu o código? Enviar um novo</button>
+    <button class="link" id="lVoltar" type="button">Usar outro e-mail</button>
+  </div>
+  <div id="passo3" hidden>
+    <h2>Solicitar acesso</h2>
+    <p>Preencha os dados abaixo. A equipe da Lincros Descomplica analisa o pedido e você recebe a resposta por e-mail.</p>
+    <label for="sEmail">E-mail</label>
+    <input id="sEmail" type="email" autocomplete="email" placeholder="nome@empresa.com.br">
+    <label for="sNome">Nome</label>
+    <input id="sNome" autocomplete="name" maxlength="120">
+    <label for="sCnpj">CNPJ da empresa onde trabalha</label>
+    <input id="sCnpj" placeholder="00.000.000/0000-00" maxlength="18">
+    <label for="sEmpresa">Nome da empresa onde trabalha</label>
+    <input id="sEmpresa" autocomplete="organization" maxlength="160">
+    <fieldset class="opcoes">
+      <legend>Faço parte</legend>
+      <label class="opcao"><input type="radio" name="sTipo" value="eco"> Ecossistema Sankhya</label>
+      <label class="opcao"><input type="radio" name="sTipo" value="cli"> Empresa que adquiriu um produto Lincros (Cliente)</label>
+    </fieldset>
+    <button class="btn prim" id="sEnviar" type="button">Enviar solicitação</button>
+    <button class="link" id="sVoltar" type="button">Voltar</button>
+  </div>
+  <div id="passo4" hidden>
+    <h2>Solicitação enviada</h2>
+    <p>Recebemos seu pedido. Você vai receber um e-mail assim que ele for analisado.</p>
+    <p>Se você já tinha acesso, volte e use <b>Receber código</b>.</p>
+    <button class="btn" id="sFim" type="button">Voltar para o início</button>
+  </div>
+  <p class="msg" id="lMsg"></p>
+</section>
+<main class="conteudo" id="app" hidden>
+  <div class="atalhos" id="atalhos">
+    <a class="atalho" id="atalhoMatricula" href="https://script.google.com/a/macros/sankhyalog.com/s/AKfycbwEW-xR4BPH9JqlgYPRQzLr2SeZycjGhnUAlm1-YryM9a0Yjm2HkZ5NJ3zVILZ_GFfgNQ/exec" target="_blank" rel="noopener">
+      <span class="ic a1">+</span><span><b>Matricular novos alunos</b><span class="d">Faça a solicitação de matrícula para a universidade</span></span><span class="seta">↗</span></a>
+    <button class="atalho" type="button" id="abrirGuia">
+      <span class="ic a2">?</span><span><b>Como funciona o painel</b><span class="d">Filtros, status, ficha do aluno e exportações</span></span><span class="seta">›</span></button>
+  </div>
+  <div class="filtros">
+    <input id="fCliente" type="search" list="listaClientes" placeholder="Empresa: digite o nome ou parte dele" aria-label="Empresa" class="f-empresa">
+    <datalist id="listaClientes"></datalist>
+    <select id="fCat" aria-label="Curso"><option value="">Todos os cursos</option></select>
+    <input id="fBusca" type="search" placeholder="Buscar aluno por nome, e-mail ou usuário" aria-label="Buscar aluno">
+    <button class="btn" id="limpar" type="button">Limpar filtros</button>
+  </div>
+  <p class="leg-kpi">Clique nos cards para filtrar os alunos por status.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="acoes" id="acoes"></div>
+  <div id="area"><p class="aviso">Carregando dados…</p></div>
+  <footer class="rodape">Dados disponibilizados por <img id="logoRodape" alt="Lincros Descomplica"></footer>
+</main>
+<div class="guia-fundo" id="guiaFundo">
+  <aside class="guia" role="dialog" aria-label="Como funciona o painel">
+    <div class="cab"><h2>Como funciona o painel</h2><button class="fechar" type="button" aria-label="Fechar guia" id="fecharGuia">×</button></div>
+    <p class="intro">Este painel mostra quais alunos das empresas clientes estão matriculados nos cursos da universidade e como está o progresso de cada um.</p>
+    <h3>Curso e módulo</h3>
+    <p><b>Curso</b> é a formação completa, como Roteirizador, Torre de Controle e TMS Lincros. <b>Módulo</b> é cada parte de um curso.</p>
+    <h3>De onde vêm os dados</h3>
+    <p>Os dados saem da plataforma da universidade e são atualizados automaticamente nos dias úteis, pela manhã. A data da última atualização fica no topo da página.</p>
+    <h3>Como encontrar alunos</h3>
+    <ul>
+      <li><b>Empresa:</b> digite o nome ou parte dele. Não precisa de acento nem de maiúscula.</li>
+      <li><b>Cursos:</b> mostra só os alunos de um curso.</li>
+      <li><b>Buscar aluno:</b> procura por nome, e-mail ou usuário.</li>
+      <li><b>Limpar filtros:</b> volta para a lista de empresas.</li>
+    </ul>
+    <h3>Cards de status</h3>
+    <p>Clique num card para ver só os alunos daquele grupo. Para voltar a ver todos, clique no card <b>Alunos</b>.</p>
+    <dl>
+      <dt><span class="pill s-nunca">Nunca acessou</span></dt><dd>Ainda não entrou na plataforma.</dd>
+      <dt><span class="pill s-nao">Não começou</span></dt><dd>Entrou na plataforma, mas ainda não abriu os cursos.</dd>
+      <dt><span class="pill s-est">Estudando</span></dt><dd>Começou e tem cursos em andamento.</dd>
+      <dt><span class="pill s-conc">Concluiu</span></dt><dd>Terminou todos os módulos de todos os cursos.</dd>
+    </dl>
+    <p>O card <b>Concluíram</b> reúne quem terminou pelo menos um curso inteiro, mesmo que ainda esteja estudando outro.</p>
+    <h3>Ficha do aluno</h3>
+    <p>Clique no nome do aluno para ver a data de matrícula, o último acesso, os módulos concluídos em cada curso e a evolução nos últimos dias.</p>
+    <h3>Exportar os dados da empresa</h3>
+    <p>Os relatórios servem para enviar ao gestor da empresa a situação dos alunos dela.</p>
+    <ol>
+      <li>No campo <b>Empresa</b>, digite o nome da empresa. Se aparecer mais de uma, escolha a certa na lista.</li>
+      <li>Se quiser o relatório de um curso só, escolha o curso no filtro <b>Cursos</b>. Sem isso, o relatório traz todos os cursos.</li>
+      <li>Quando a busca encontra uma única empresa, aparecem dois botões abaixo dos cards: <b>Exportar planilha (Excel)</b> e <b>Gerar relatório em PDF</b>.</li>
+    </ol>
+    <p>O relatório sempre traz todos os alunos da empresa no curso escolhido. A busca por aluno e o clique nos cards de status não mudam o que é exportado.</p>
+    <h4>Planilha (Excel)</h4>
+    <p>O arquivo é baixado na hora, com o nome da empresa e a data. Ele tem três abas:</p>
+    <ul>
+      <li><b>Resumo:</b> empresa, CNPJ, curso, data da atualização, totais por status e progresso médio.</li>
+      <li><b>Alunos:</b> um aluno por linha, com e-mail, cargo, cursos matriculados, status, progresso, data de matrícula, último acesso e o resultado em cada curso.</li>
+      <li><b>Módulos:</b> cada módulo de cada aluno, com progresso, datas de início e conclusão, acessos e nota.</li>
+    </ul>
+    <p>As abas Alunos e Módulos já vêm com filtro nas colunas.</p>
+    <h4>Relatório em PDF</h4>
+    <p>Ao clicar no botão, abre a janela de impressão do navegador. Em <b>Destino</b>, escolha <b>Salvar como PDF</b> e clique em <b>Salvar</b>.</p>
+    <p>O PDF traz o logo da Lincros, o nome da empresa, os totais por status, o progresso médio da turma e a lista de alunos com status, data de matrícula, último acesso e módulos concluídos em cada curso. No fim, tem uma legenda explicando cada status.</p>
+    <div id="guiaMatricula">
+    <h3>Matricular novos alunos</h3>
+    <p>Use o botão <b>Matricular novos alunos</b>, no topo da página, para enviar a solicitação à equipe da universidade.</p>
+    </div>
+  </aside>
+</div>
+<div id="relatorio"></div>
+<script>
+/* Endereço do Apps Script que guarda os dados (implantação "Acessos"). */
+const API = 'https://script.google.com/macros/s/AKfycbyZi6qr9hupCPkGWvDKgCzKk3qH67xuvjl2b35pNTF8UpIUjrDBk6JjqBu2vmglf1CMTg/exec';
+const DADOS = null, PERFIL = null;
+let LOGOS = {};
+
+/* Conversa com o Apps Script sem levar as contas Google do navegador (evita o erro com várias contas logadas). */
+function api(acao, extra) {
+  return fetch(API, {
+    method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ acao: acao }, extra || {}))
+  }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+/* Mesmo jeito de chamar que a versão dentro do Google, para o resto da página não mudar. */
+const google = { script: { get run() {
+  let sucesso = () => {}, falha = () => {};
+  const o = { withSuccessHandler(f) { sucesso = f; return o; }, withFailureHandler(f) { falha = f; return o; } };
+  ['pedirCodigo', 'validarCodigo', 'carregarComToken', 'encerrarSessao', 'solicitarAcesso']
+    .forEach(n => o[n] = (...args) => api(n, { args: args }).then(r => sucesso(r), e => falha(e)));
+  return o;
+} } };
+const svgUrl = s => s ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s) : '';
+const S = { nunca: ['Nunca acessou', 's-nunca'], nao: ['Não começou', 's-nao'], est: ['Estudando', 's-est'], conc: ['Concluiu', 's-conc'] };
+const ORDEM = { nunca: 0, nao: 1, est: 2, conc: 3 };
+const MAPA_STATUS = { 'Nunca acessou': 'nunca', 'Acessou, mas não começou': 'nao', 'Estudando': 'est', 'Concluiu': 'conc' };
+let D = null, P = null, empresaFixa = '', alunoSel = null, statusSel = '';
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = v => Math.round(v) + '%';
+function paraData(t) { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+function diasAtras(t) { const d = paraData(t); if (!d) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((h - d) / 864e5); }
+function haDias(t) { const n = diasAtras(t); return n === null ? '' : n <= 0 ? 'hoje' : n === 1 ? 'há 1 dia' : 'há ' + n + ' dias'; }
+function pill(k) { return '<span class="pill ' + S[k][1] + '">' + S[k][0] + '</span>'; }
+ 
+function preparar(dados) {
+  D = dados;
+  D.porId = {}; D.catsPorId = {}; D.cursosPorId = {};
+  D.alunos.forEach(a => D.porId[a[0]] = { id: a[0], nome: a[1], usuario: a[2], email: a[3], cargo: a[4], cliente: a[5], cnpj: a[6], criacao: a[7], acesso: a[8] });
+  D.cats.forEach(c => (D.catsPorId[c[0]] = D.catsPorId[c[0]] || []).push({ cat: c[1], mat: c[2], ini: c[3], conc: c[4], taxa: c[5], acesso: c[6], tempo: c[7], status: MAPA_STATUS[c[8]] || 'est' }));
+  D.detPorId = {}; D.histPorId = {};
+  D.cursos.forEach(c => { (D.cursosPorId[c[0]] = D.cursosPorId[c[0]] || {})[c[1]] = c[2]; (D.detPorId[c[0]] = D.detPorId[c[0]] || []).push([D.nomesCursos[c[1]][0], D.nomesCursos[c[1]][1], c[3], c[4], c[2], 0, c[5], c[6]]); });
+  D.hist.forEach(h => (D.histPorId[h[1]] = D.histPorId[h[1]] || []).push([h[0], h[2], 0, h[3]]));
+  const clientes = [...new Set(D.alunos.map(a => a[5]))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  el('listaClientes').innerHTML = clientes.map(c => '<option value="' + esc(c) + '"></option>').join('');
+  const cats = [...new Set(D.cats.map(c => c[1]))].sort();
+  el('fCat').innerHTML = '<option value="">Todos os cursos</option>' + cats.map(c => '<option>' + esc(c) + '</option>').join('');
+  // Cliente com acesso a uma empresa só: o campo Empresa já vem preenchido e travado
+  empresaFixa = P && P.empresas && clientes.length === 1 ? clientes[0] : '';
+  el('fCliente').value = empresaFixa; el('fCliente').disabled = !!empresaFixa;
+  el('fCat').value = ''; el('fBusca').value = ''; statusSel = ''; alunoSel = null;
+  el('atu').textContent = D.atualizado ? 'Atualizado em ' + D.atualizado : 'Sem atualização registrada';
+  render();
+}
+ 
+const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function clienteUnico() {
+  const q = norm(el('fCliente').value); if (!q) return '';
+  const nomes = [...new Set(D.alunos.map(a => a[5]))].filter(c => norm(c).includes(q));
+  const exato = nomes.find(c => norm(c) === q);
+  return exato || (nomes.length === 1 ? nomes[0] : '');
+}
+ 
+function situacao(a) {
+  const cat = el('fCat').value;
+  const cs = (D.catsPorId[a.id] || []).filter(c => !cat || c.cat === cat);
+  if (!cs.length) return null;
+  let status;
+  if (!a.acesso) status = 'nunca';
+  else if (cs.every(c => c.status === 'conc')) status = 'conc';
+  else if (cs.every(c => c.status === 'nao' || c.status === 'nunca')) status = 'nao';
+  else status = 'est';
+  const m = cs.reduce((s, c) => s + c.mat, 0), k = cs.reduce((s, c) => s + c.conc, 0);
+  const prog = m ? k / m * 100 : 0;
+  const acessoCursos = cs.map(c => c.acesso).filter(Boolean).sort((x, y) => paraData(y) - paraData(x))[0] || '';
+  const algumConc = cs.some(c => c.mat > 0 && c.conc >= c.mat);
+  return { status, prog, cs, acessoCursos, algumConc };
+}
+ 
+function filtrados(semBusca) {
+  const cli = norm(el('fCliente').value), q = semBusca ? '' : el('fBusca').value.trim().toLowerCase();
+  const out = [];
+  Object.values(D.porId).forEach(a => {
+    if (cli && !norm(a.cliente).includes(cli)) return;
+    if (q && !(a.nome.toLowerCase().includes(q) || a.email.toLowerCase().includes(q) || a.usuario.toLowerCase().includes(q))) return;
+    const s = situacao(a); if (!s) return;
+    out.push(Object.assign({ a }, s));
+  });
+  return out;
+}
+ 
+function render() {
+  const lista = filtrados();
+  const cont = { nunca: 0, nao: 0, est: 0, conc: 0, algum: 0 };
+  lista.forEach(x => { cont[x.status]++; if (x.algumConc) cont.algum++; });
+  const media = lista.length ? lista.reduce((s, x) => s + x.prog, 0) / lista.length : 0;
+  el('kpis').innerHTML =
+    kpiBtn('', lista.length, 'alunos', 'k-total', statusSel ? 'clique para ver todos' : '') +
+    kpiBtn('nunca', cont.nunca, 'nunca acessaram', 'k-nunca') +
+    kpiBtn('nao', cont.nao, 'não começaram', 'k-nao') +
+    kpiBtn('algum', cont.algum, 'concluíram', 'k-conc', '1 curso ou mais') +
+    '<div class="kpi k-media"><b>' + pct(media) + '</b>progresso médio</div>';
+  document.querySelectorAll('[data-status]').forEach(b => b.onclick = () => { const k = b.dataset.status; statusSel = k && statusSel !== k ? k : ''; render(); });
+ 
+  const unico = clienteUnico();
+  el('acoes').innerHTML = unico ? '<button type="button" class="btn" id="bExcel">Exportar planilha (Excel)</button><button type="button" class="btn prim" id="bPdf">Gerar relatório em PDF</button>'
+    : el('fCliente').value.trim() ? '<span class="dica">Mais de uma empresa encontrada. Escolha uma na lista para exportar.</span>' : '';
+  if (unico) { el('bExcel').onclick = exportarExcel; el('bPdf').onclick = gerarPdf; }
+ 
+  if (!D.alunos.length) { el('area').innerHTML = '<p class="aviso">Nenhum aluno encontrado para o seu acesso. Fale com quem te passou o link.</p>'; return; }
+  const semFiltro = !el('fCliente').value.trim() && !el('fBusca').value.trim() && !statusSel;
+  if (semFiltro) { el('area').innerHTML = tabelaClientes(lista); ligarTabela(); return; }
+ 
+  const vis = lista.filter(passa)
+    .sort((x, y) => ORDEM[x.status] - ORDEM[y.status] || x.a.nome.localeCompare(y.a.nome, 'pt-BR'));
+  const LIM = 300;
+  const cartoes = vis.slice(0, LIM).map(x => {
+    const a = x.a;
+    const cursosAluno = (D.catsPorId[a.id] || []).map(c => c.mat > 0 && c.conc >= c.mat ? '<span class="ok" title="Curso concluído">' + esc(c.cat) + ' ✓</span>' : esc(c.cat)).join(', ');
+    return '<button type="button" class="cartao' + (alunoSel === a.id ? ' sel' : '') + '" data-id="' + a.id + '">' +
+      '<div class="l1"><span class="nome">' + esc(a.nome) + '</span>' + pill(x.status) + '</div>' +
+      '<div class="email">' + esc(a.email) + '</div>' +
+      '<div class="linha"><b>Cursos matriculados:</b> ' + cursosAluno + '</div>' +
+      '<div class="linha"><b>Último acesso:</b> ' + (a.acesso ? esc(a.acesso) : 'nunca acessou') + '</div>' +
+      (unico ? '' : '<div class="linha"><b>Empresa:</b> ' + esc(a.cliente) + '</div>') +
+      '<div class="barra" title="' + pct(x.prog) + '"><i style="width:' + Math.min(100, x.prog) + '%"></i></div></button>';
+  }).join('');
+  el('area').innerHTML = '<div class="grade"><div class="lista">' + (cartoes || '<p class="aviso">' + (statusSel ? 'Nenhum aluno no grupo "' + NOME_FILTRO[statusSel] + '" nesses filtros.' : 'Nenhum aluno encontrado com esses filtros.') + '</p>') +
+    (vis.length > LIM ? '<p class="mais">Mostrando ' + LIM + ' de ' + vis.length + ' alunos. Use os filtros para refinar.</p>' : '') +
+    '</div><aside class="ficha" id="ficha"></aside></div>';
+  document.querySelectorAll('.cartao').forEach(c => c.onclick = () => abrirAluno(Number(c.dataset.id)));
+  if (alunoSel && vis.some(x => x.a.id === alunoSel)) abrirAluno(alunoSel, true); else { alunoSel = null; fichaVazia(); }
+}
+ 
+function kpiBtn(k, n, rot, cls, sub) {
+  return '<button type="button" class="kpi ' + cls + (statusSel === k ? ' ativo' : '') + '" data-status="' + k + '" title="' + (k ? 'Clique para filtrar' : 'Clique para ver todos os alunos') + '"><b>' + n + '</b>' + rot + (sub ? '<span class="rot-sub">' + sub + '</span>' : '') + '</button>';
+}
+const passa = x => !statusSel || (statusSel === 'algum' ? x.algumConc : x.status === statusSel);
+const NOME_FILTRO = { nunca: 'Nunca acessou', nao: 'Não começou', algum: 'Concluiu 1 curso ou mais' };
+ 
+function tabelaClientes(lista) {
+  const g = {};
+  lista.forEach(x => { const c = x.a.cliente; g[c] = g[c] || { n: 0, nunca: 0, nao: 0, prog: 0 }; g[c].n++; g[c].prog += x.prog; if (x.status === 'nunca') g[c].nunca++; if (x.status === 'nao') g[c].nao++; });
+  const linhas = Object.entries(g).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([c, v]) =>
+    '<tr class="lin" data-cli="' + esc(c) + '"><td>' + esc(c) + '</td><td class="num">' + v.n + '</td><td class="num">' + v.nunca + '</td><td class="num">' + v.nao + '</td><td class="num">' + pct(v.prog / v.n) + '</td></tr>').join('');
+  return '<table class="tabela"><thead><tr><th>Empresa</th><th class="num">Alunos</th><th class="num">Nunca acessaram</th><th class="num">Não começaram</th><th class="num">Progresso médio</th></tr></thead><tbody>' + linhas + '</tbody></table>';
+}
+function ligarTabela() { document.querySelectorAll('tr.lin').forEach(t => t.onclick = () => { el('fCliente').value = t.dataset.cli; alunoSel = null; render(); }); }
+ 
+function fichaVazia() { const f = el('ficha'); if (f) f.innerHTML = '<p class="vazio">Clique num aluno para ver a ficha completa.</p>'; }
+ 
+function abrirAluno(id, manterRolagem) {
+  alunoSel = id;
+  document.querySelectorAll('.cartao').forEach(c => c.classList.toggle('sel', Number(c.dataset.id) === id));
+  const a = D.porId[id], cs = D.catsPorId[id] || [];
+  const cats = cs.map(c => '<div class="cat"><div class="l1"><span>' + esc(c.cat) + '</span>' + pill(a.acesso ? c.status : 'nunca') + '</div>' +
+    '<div class="barra"><i style="width:' + (c.mat ? c.conc / c.mat * 100 : 0) + '%"></i></div>' +
+    '<div class="info">' + c.conc + ' de ' + c.mat + ' módulos concluídos' + (c.acesso ? ' · último acesso ao curso em ' + esc(c.acesso) : '') + '</div></div>').join('');
+  el('ficha').innerHTML = '<div class="cab"><h2>' + esc(a.nome) + '</h2><button class="fechar" type="button" aria-label="Fechar ficha" id="fechar">×</button></div>' +
+    '<p class="sub">' + esc(a.email) + ' · ' + esc(a.usuario) + (a.cargo ? ' · ' + esc(a.cargo) : '') + '<br>' + esc(a.cliente) + '</p>' +
+    '<div class="datas"><div>Matrícula<b>' + (esc(a.criacao) || '-') + '</b></div><div>Último acesso à plataforma<b>' + (a.acesso ? esc(a.acesso) : 'Nunca acessou') + '</b></div></div>' +
+    cats + '<div id="det"></div>';
+  el('fechar').onclick = () => { alunoSel = null; document.querySelectorAll('.cartao').forEach(c => c.classList.remove('sel')); fichaVazia(); };
+  if (!manterRolagem && window.innerWidth <= 860) el('ficha').scrollIntoView({ behavior: 'smooth' });
+  detalhe({ cursos: D.detPorId[id] || [], hist: D.histPorId[id] || [] });
+}
+ 
+function detalhe(d) {
+  const porCat = {};
+  d.cursos.forEach(c => (porCat[c[0]] = porCat[c[0]] || []).push(c));
+  let h = '';
+  Object.keys(porCat).sort().forEach(cat => {
+    h += '<div class="secao">Módulos · ' + esc(cat) + '</div>';
+    porCat[cat].sort((x, y) => x[1].localeCompare(y[1], 'pt-BR')).forEach(c => {
+      const k = c[4] >= 100 ? 's-conc' : c[4] > 0 ? 's-est' : 's-nao';
+      const info = [c[2] ? 'início ' + c[2] : '', c[3] ? 'fim ' + c[3] : '', c[6] ? c[6] + (c[6] == 1 ? ' acesso' : ' acessos') : '', c[7] !== '' ? 'nota ' + c[7] : ''].filter(Boolean).join(' · ');
+      h += '<div class="curso"><div>' + esc(c[1]) + (info ? '<div class="info">' + esc(info) + '</div>' : '') + '</div><span class="pill ' + k + '">' + pct(c[4]) + '</span></div>';
+    });
+  });
+  const hc = {};
+  d.hist.forEach(r => (hc[r[1]] = hc[r[1]] || []).push(r));
+  const blocos = Object.keys(hc).sort().map(cat => {
+    const pts = hc[cat].sort((x, y) => paraData(x[0]) - paraData(y[0])).slice(-12);
+    return '<div style="margin-bottom:16px"><div class="info" style="color:var(--r4);font-size:13px">' + esc(cat) + '</div><div class="evol">' +
+      pts.map(p => '<div style="height:' + Math.max(2, p[3]) + '%" title="' + esc(p[0]) + ': ' + pct(p[3]) + '"></div>').join('') +
+      '</div><div class="evol-leg"><span>' + esc(pts[0][0]) + '</span><span>' + esc(pts[pts.length - 1][0]) + ' · ' + pct(pts[pts.length - 1][3]) + '</span></div></div>';
+  }).join('');
+  h += '<div class="secao">Evolução da conclusão</div>' + (blocos && d.hist.length > Object.keys(hc).length ? blocos : '<p class="info" style="color:var(--r4)">A evolução aparece a partir da segunda atualização diária.</p>');
+  el('det').innerHTML = h;
+}
+ 
+let tCli; el('fCliente').oninput = () => { clearTimeout(tCli); tCli = setTimeout(() => { alunoSel = null; render(); }, 250); };
+el('fCat').onchange = () => { alunoSel = null; render(); };
+let tBusca; el('fBusca').oninput = () => { clearTimeout(tBusca); tBusca = setTimeout(render, 250); };
+el('abrirGuia').onclick = () => el('guiaFundo').classList.add('aberto');
+el('fecharGuia').onclick = () => el('guiaFundo').classList.remove('aberto');
+el('guiaFundo').onclick = ev => { if (ev.target.id === 'guiaFundo') el('guiaFundo').classList.remove('aberto'); };
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') el('guiaFundo').classList.remove('aberto'); });
+el('limpar').onclick = () => { el('fCliente').value = empresaFixa; el('fCat').value = ''; el('fBusca').value = ''; statusSel = ''; alunoSel = null; render(); };
+ 
+ 
+const hojeTxt = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
+const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+const ROTULO = { nunca: 'Nunca acessou', nao: 'Não começou', est: 'Estudando', conc: 'Concluiu' };
+function dadosExport() {
+  const lista = filtrados(true).sort((x, y) => ORDEM[x.status] - ORDEM[y.status] || x.a.nome.localeCompare(y.a.nome, 'pt-BR'));
+  const cont = { nunca: 0, nao: 0, est: 0, conc: 0 }; lista.forEach(x => cont[x.status]++);
+  const media = lista.length ? lista.reduce((s, x) => s + x.prog, 0) / lista.length : 0;
+  const cat = el('fCat').value;
+  const cli = clienteUnico(), cnpj = lista.length ? lista[0].a.cnpj : '';
+  return { lista, cont, media, cat, cli, cnpj };
+}
+ 
+function exportarExcel() {
+  const e = dadosExport();
+  if (!window.XLSX) { alert('Não foi possível carregar o gerador de planilhas. Recarregue a página e tente de novo.'); return; }
+  const cats = [...new Set(e.lista.flatMap(x => x.cs.map(c => c.cat)))].sort();
+  const resumo = [
+    ['Relatório de progresso na universidade'], [],
+    ['Empresa', e.cli], ['CNPJ', e.cnpj], ['Curso', e.cat || 'Todos'],
+    ['Dados atualizados em', D.atualizado], ['Planilha gerada em', hojeTxt()], [],
+    ['Indicador', 'Valor'], ['Alunos', e.lista.length], ['Nunca acessaram', e.cont.nunca], ['Não começaram', e.cont.nao],
+    ['Estudando', e.cont.est], ['Concluíram', e.cont.conc], ['Progresso médio (%)', Math.round(e.media)], [],
+    ['Como ler o status'], ['Nunca acessou', 'Ainda não entrou na plataforma'], ['Não começou', 'Entrou na plataforma, mas ainda não abriu os cursos'],
+    ['Estudando', 'Começou e tem cursos em andamento'], ['Concluiu', 'Terminou todos os módulos dos cursos']
+  ];
+  const cabAlunos = ['Nome', 'Usuário', 'E-mail', 'Cargo', 'Cursos matriculados', 'Status', 'Progresso (%)', 'Data de matrícula', 'Último acesso à plataforma', 'Último acesso aos cursos'];
+  cats.forEach(c => cabAlunos.push(c + ' · status', c + ' · módulos concluídos', c + ' · módulos matriculados', c + ' · progresso (%)'));
+  const alunos = [cabAlunos].concat(e.lista.map(x => {
+    const a = x.a, l = [a.nome, a.usuario, a.email, a.cargo, (D.catsPorId[a.id] || []).map(c => c.cat).join(', '), ROTULO[x.status], Math.round(x.prog), a.criacao, a.acesso || 'Nunca acessou', x.acessoCursos];
+    cats.forEach(c => { const k = (D.catsPorId[a.id] || []).find(v => v.cat === c);
+      if (k) l.push(ROTULO[a.acesso ? k.status : 'nunca'], k.conc, k.mat, k.mat ? Math.round(k.conc / k.mat * 100) : 0); else l.push('', '', '', ''); });
+    return l;
+  }));
+  const cursos = [['Nome', 'Usuário', 'E-mail', 'Curso', 'Módulo', 'Progresso (%)', 'Data de início', 'Data de conclusão', 'Acessos', 'Nota']];
+  e.lista.forEach(x => (D.detPorId[x.a.id] || []).forEach(c => {
+    if (e.cat && c[0] !== e.cat) return;
+    cursos.push([x.a.nome, x.a.usuario, x.a.email, c[0], c[1], Math.round(c[4]), c[2], c[3], c[6], c[7]]);
+  }));
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet(resumo); ws1['!cols'] = [{ wch: 26 }, { wch: 60 }];
+  const ws2 = XLSX.utils.aoa_to_sheet(alunos); ws2['!cols'] = cabAlunos.map((h, i) => ({ wch: i < 5 ? 28 : Math.max(14, h.length + 2) }));
+  const ws3 = XLSX.utils.aoa_to_sheet(cursos); ws3['!cols'] = [{ wch: 28 }, { wch: 20 }, { wch: 30 }, { wch: 18 }, { wch: 44 }, { wch: 13 }, { wch: 14 }, { wch: 16 }, { wch: 9 }, { wch: 7 }];
+  ws2['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: alunos.length - 1, c: cabAlunos.length - 1 } }) };
+  ws3['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: cursos.length - 1, c: 9 } }) };
+  XLSX.utils.book_append_sheet(wb, ws1, 'Resumo');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Alunos');
+  XLSX.utils.book_append_sheet(wb, ws3, 'Módulos');
+  XLSX.writeFile(wb, 'progresso-' + slug(e.cli) + '-' + hojeTxt().replace(/\//g, '-') + '.xlsx');
+}
+ 
+function gerarPdf() {
+  const e = dadosExport();
+  const filtro = e.cat ? 'Curso: ' + e.cat : 'Todos os cursos';
+  const linhas = e.lista.map(x => {
+    const a = x.a;
+    const porCat = x.cs.map(c => esc(c.cat) + ': ' + c.conc + ' de ' + c.mat).join('<br>');
+    return '<tr><td><b style="font-weight:500">' + esc(a.nome) + '</b><div class="r-mail">' + esc(a.email) + '</div></td><td>' + pill(x.status) + '</td><td>' + (esc(a.criacao) || '-') +
+      '</td><td>' + (a.acesso ? esc(a.acesso) : '-') + '</td><td>' + porCat + '<br><b style="font-weight:500">' + pct(x.prog) + '</b></td></tr>';
+  }).join('');
+  el('relatorio').innerHTML =
+    '<div class="r-topo"><img src="' + svgUrl(LOGOS.lincrosCor) + '" alt="Lincros by Sankhya"><div class="r-meta">Relatório de progresso na universidade<br>Gerado em ' + hojeTxt() + '</div></div>' +
+    '<h1>' + esc(e.cli) + '</h1><p class="r-sub">' + esc(filtro) + (e.cnpj ? ' · CNPJ ' + esc(e.cnpj) : '') + ' · Dados atualizados em ' + esc(D.atualizado) + '</p>' +
+    '<div class="r-kpis"><div><b>' + e.lista.length + '</b>alunos</div><div class="s-nunca"><b>' + e.cont.nunca + '</b>nunca acessaram</div><div class="s-nao"><b>' + e.cont.nao + '</b>não começaram</div><div class="s-est"><b>' + e.cont.est + '</b>estudando</div><div class="s-conc"><b>' + e.cont.conc + '</b>concluíram</div></div>' +
+    '<p class="r-sub">Progresso médio da turma: <b style="font-weight:500;color:var(--r8)">' + pct(e.media) + '</b></p>' +
+    '<table><thead><tr><th style="width:32%">Aluno</th><th>Status</th><th>Matrícula</th><th>Último acesso</th><th>Módulos concluídos</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+    '<p class="r-leg"><b style="font-weight:500">Como ler o status.</b> Nunca acessou: ainda não entrou na plataforma. Não começou: entrou na plataforma, mas ainda não abriu os cursos. Estudando: começou e tem cursos em andamento. Concluiu: terminou todos os módulos dos cursos.</p>' +
+    '<div class="r-rodape">Dados disponibilizados por <img src="' + svgUrl(LOGOS.descomplicaClara) + '" alt="Lincros Descomplica"></div>';
+  const tituloAntes = document.title;
+  document.title = 'Progresso ' + e.cli + ' ' + hojeTxt().replace(/\//g, '-');
+  document.body.classList.add('imprimindo');
+  const fim = () => { document.body.classList.remove('imprimindo'); document.title = tituloAntes; window.removeEventListener('afterprint', fim); };
+  window.addEventListener('afterprint', fim);
+  setTimeout(() => window.print(), 300);
+}
+ 
+/* ===================== ACESSO: login por e-mail + código ===================== */
+const CHAVE_SESSAO = 'ld-portal-sessao';
+function guardarToken(t) { try { if (t) localStorage.setItem(CHAVE_SESSAO, t); else localStorage.removeItem(CHAVE_SESSAO); } catch (e) {} }
+function lerToken() { try { return localStorage.getItem(CHAVE_SESSAO) || ''; } catch (e) { return ''; } }
+function aviso(t, erro) { el('lMsg').textContent = t || ''; el('lMsg').className = 'msg' + (erro ? ' erro' : ''); }
+function ocupado(b, sim, txt) { b.disabled = sim; b.textContent = txt; }
+let emailLogin = '';
+function mostrarPasso(n) { [1, 2, 3, 4].forEach(i => el('passo' + i).hidden = i !== n); }
+
+function iniciar(dados, perfil) {
+  P = perfil || { tipo: 'interno', empresas: null };
+  el('login').hidden = true; el('app').hidden = false;
+  // Usuário do cliente não vê o atalho de matrícula; Sankhya e consultores veem
+  const semMatricula = P.tipo === 'cliente';
+  el('atalhoMatricula').hidden = semMatricula;
+  el('guiaMatricula').hidden = semMatricula;
+  el('atalhos').classList.toggle('um', semMatricula);
+  if (P.tipo !== 'interno') {
+    el('sessao').innerHTML = esc(P.email) + ' <button class="sair" id="sair" type="button">Sair</button>';
+    el('sessao').hidden = false;
+    el('sair').onclick = sair;
+  }
+  preparar(dados);
+}
+
+function mostrarLogin(msg, erro) {
+  D = null;
+  el('app').hidden = true; el('login').hidden = false;
+  mostrarPasso(1);
+  el('sessao').hidden = true; el('area').innerHTML = ''; el('kpis').innerHTML = ''; el('acoes').innerHTML = '';
+  el('atu').textContent = '';
+  aviso(msg, erro);
+  el('lEmail').focus();
+}
+
+function sair() {
+  const tk = lerToken(); guardarToken('');
+  if (tk) google.script.run.encerrarSessao(tk);
+  mostrarLogin('Você saiu do painel.');
+}
+
+let tReenvio;
+function contagemReenvio() {
+  const b = el('lReenviar'); let s = 60;
+  clearInterval(tReenvio); b.disabled = true;
+  const pinta = () => { b.textContent = 'Enviar um novo código (disponível em ' + s + 's)'; };
+  pinta();
+  tReenvio = setInterval(() => { s--; if (s > 0) pinta(); else { clearInterval(tReenvio); b.disabled = false; b.textContent = 'Não recebeu ou perdeu o código? Enviar um novo'; } }, 1000);
+}
+
+function enviarCodigo(em, botao, textoBotao, reenvio) {
+  ocupado(botao, true, 'Enviando…'); aviso('');
+  google.script.run
+    .withSuccessHandler(r => {
+      ocupado(botao, false, textoBotao);
+      if (!r.ok) { aviso(r.erro, true); return; }
+      emailLogin = em;
+      mostrarPasso(2);
+      el('lEnviado').textContent = 'Se o e-mail ' + em + ' estiver liberado, o código chega em até 1 minuto. Confira também o spam. O código vale por 10 minutos.';
+      el('lCodigo').value = ''; el('lCodigo').focus();
+      if (reenvio) aviso('Novo código enviado. O código anterior deixou de valer.');
+      contagemReenvio();
+    })
+    .withFailureHandler(() => { ocupado(botao, false, textoBotao); aviso('Não foi possível enviar agora. Tente de novo em instantes.', true); })
+    .pedirCodigo(em);
+}
+
+el('lPedir').onclick = () => {
+  const em = el('lEmail').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { aviso('Digite um e-mail válido.', true); return; }
+  enviarCodigo(em, el('lPedir'), 'Receber código', false);
+};
+el('lReenviar').onclick = () => enviarCodigo(emailLogin, el('lReenviar'), 'Não recebeu ou perdeu o código? Enviar um novo', true);
+
+el('lEntrar').onclick = () => {
+  const c = el('lCodigo').value.replace(/\D/g, '');
+  if (c.length !== 6) { aviso('O código tem 6 dígitos.', true); return; }
+  ocupado(el('lEntrar'), true, 'Entrando…'); aviso('');
+  google.script.run
+    .withSuccessHandler(r => {
+      ocupado(el('lEntrar'), false, 'Entrar');
+      if (!r.ok) { aviso(r.erro, true); return; }
+      guardarToken(r.token);
+      iniciar(r.dados, r.perfil);
+    })
+    .withFailureHandler(() => { ocupado(el('lEntrar'), false, 'Entrar'); aviso('Não foi possível entrar agora. Tente de novo em instantes.', true); })
+    .validarCodigo(emailLogin, c);
+};
+
+el('lVoltar').onclick = () => { mostrarPasso(1); aviso(''); el('lEmail').focus(); };
+
+/* ----- Solicitar acesso ----- */
+function limparCnpj(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function cnpjOk(c) {
+  c = limparCnpj(c);
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(c) || /^(.)\1+$/.test(c)) return false;
+  const dv = n => { let s = 0, p = n - 7; for (let i = 0; i < n; i++) { s += (c.charCodeAt(i) - 48) * p--; if (p < 2) p = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return dv(12) === Number(c[12]) && dv(13) === Number(c[13]);
+}
+el('sCnpj').oninput = () => {
+  const c = limparCnpj(el('sCnpj').value).slice(0, 14);
+  el('sCnpj').value = c.length <= 2 ? c : c.slice(0, 2) + '.' + c.slice(2, 5) + (c.length > 5 ? '.' + c.slice(5, 8) : '') + (c.length > 8 ? '/' + c.slice(8, 12) : '') + (c.length > 12 ? '-' + c.slice(12) : '');
+};
+el('lSolicitar').onclick = () => { el('sEmail').value = el('sEmail').value || el('lEmail').value.trim(); mostrarPasso(3); aviso(''); el(el('sEmail').value ? 'sNome' : 'sEmail').focus(); };
+el('sVoltar').onclick = () => { mostrarPasso(1); aviso(''); };
+el('sFim').onclick = () => { mostrarPasso(1); aviso(''); };
+el('sEnviar').onclick = () => {
+  const tipo = (document.querySelector('input[name="sTipo"]:checked') || {}).value || '';
+  const d = { email: el('sEmail').value.trim().toLowerCase(), nome: el('sNome').value.trim(), cnpj: el('sCnpj').value, empresa: el('sEmpresa').value.trim(), tipo: tipo };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { aviso('Digite um e-mail válido.', true); el('sEmail').focus(); return; }
+  if (d.nome.length < 3) { aviso('Digite seu nome completo.', true); el('sNome').focus(); return; }
+  if (!cnpjOk(d.cnpj)) { aviso('CNPJ inválido. Confira os números.', true); el('sCnpj').focus(); return; }
+  if (!d.empresa) { aviso('Digite o nome da empresa onde você trabalha.', true); el('sEmpresa').focus(); return; }
+  if (!tipo) { aviso('Escolha de qual grupo você faz parte.', true); return; }
+  ocupado(el('sEnviar'), true, 'Enviando…'); aviso('');
+  google.script.run
+    .withSuccessHandler(r => {
+      ocupado(el('sEnviar'), false, 'Enviar solicitação');
+      if (!r.ok) { aviso(r.erro, true); return; }
+      ['sNome', 'sCnpj', 'sEmpresa'].forEach(id => el(id).value = '');
+      document.querySelectorAll('input[name="sTipo"]').forEach(x => x.checked = false);
+      mostrarPasso(4);
+    })
+    .withFailureHandler(() => { ocupado(el('sEnviar'), false, 'Enviar solicitação'); aviso('Não foi possível enviar agora. Tente de novo em instantes.', true); })
+    .solicitarAcesso(d);
+};
+el('lEmail').onkeydown = ev => { if (ev.key === 'Enter') el('lPedir').click(); };
+el('lCodigo').onkeydown = ev => { if (ev.key === 'Enter') el('lEntrar').click(); };
+
+/* ===================== INÍCIO ===================== */
+(function () {
+  const tk = lerToken();
+  el('atu').textContent = tk ? 'Verificando acesso…' : '';
+  api('inicio', { token: tk })
+    .then(r => {
+      LOGOS = r.logos || {};
+      el('logoTopo').src = svgUrl(LOGOS.lincrosBranco || '');
+      el('logoRodape').src = svgUrl(LOGOS.descomplicaClara || '');
+      if (r.sessao && r.sessao.ok) iniciar(r.sessao.dados, r.sessao.perfil);
+      else if (tk) { guardarToken(''); mostrarLogin(r.sessao ? r.sessao.erro : '', true); }
+      else mostrarLogin();
+    })
+    .catch(() => { el('login').hidden = false; mostrarLogin('Não foi possível conectar ao painel agora. Recarregue a página em instantes.', true); });
+})();
+</script>
+</body>
+</html>
+ 
